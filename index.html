@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Year Countdown</title>
+    <style>
+        /* Professional styling */
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0c0c0c, #1a1a2e, #16213e); /* Dark gradient background */
+            color: white;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated stars background */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+                              radial-gradient(2px 2px at 40px 70px, #fff, transparent),
+                              radial-gradient(1px 1px at 90px 40px, #fff, transparent),
+                              radial-gradient(1px 1px at 130px 80px, #fff, transparent),
+                              radial-gradient(2px 2px at 160px 30px, #fff, transparent);
+            background-repeat: repeat;
+            background-size: 200px 100px;
+            animation: twinkle 4s ease-in-out infinite alternate;
+            z-index: -2; /* Behind moon */
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Moon styling */
+        .moon {
+            position: absolute;
+            top: 10%;
+            right: 10%;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle at 30% 30%, #ffffff, #e0e0e0, transparent);
+            border-radius: 50%;
+            box-shadow: 0 0 50px rgba(255, 255, 255, 0.5);
+            animation: moonGlow 4s ease-in-out infinite alternate;
+            z-index: -1; /* Behind main content, above stars */
+        }
+
+        @keyframes moonGlow {
+            0% { opacity: 0.8; box-shadow: 0 0 50px rgba(255, 255, 255, 0.5); }
+            100% { opacity: 1; box-shadow: 0 0 80px rgba(255, 255, 255, 0.8); }
+        }
+
+        /* Fireworks effect (optional, simple CSS bursts) */
+        .firework {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle, #ff6b6b, transparent);
+            border-radius: 50%;
+            animation: burst 2s ease-out infinite;
+        }
+
+        .firework:nth-child(2) { animation-delay: 0.5s; background: radial-gradient(circle, #4ecdc4, transparent); }
+        .firework:nth-child(3) { animation-delay: 1s; background: radial-gradient(circle, #ffe66d, transparent); }
+
+        @keyframes burst {
+            0% { transform: scale(0); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* Confetti for New Year burst */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #ff6b6b; /* Default color, overridden by JS */
+            opacity: 0.8;
+            animation: fall linear infinite;
+            z-index: 10; /* Above everything for celebration */
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-100vh) rotate(0deg); }
+            100% { transform: translateY(100vh) rotate(360deg); }
+        }
+
+        h1 {
+            font-size: 3rem;
+            text-align: center;
+            margin-top: 45px;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            animation: fadeIn 2s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .countdown {
+            display: flex;
+            gap: 2rem;
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .time-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .number {
+            font-size: 4rem;
+            color: #ffe66d;
+            text-shadow: 0 0 15px rgba(255, 230, 109, 0.8);
+            transition: transform 0.3s;
+        }
+
+        .number:hover {
+            transform: scale(1.1);
+        }
+
+        .label {
+            font-size: 1rem;
+            margin-top: 0.5rem;
+            opacity: 0.8;
+        }
+
+        .message {
+            font-size: 1.5rem;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        /* Developer button styling */
+        #developer-btn {
+            margin-top: 3rem;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: bold;
+            background: rgba(0, 0, 0, 0.7);
+            color: #ffe66d;
+            border: 2px solid #ffe66d;
+            border-radius: 10px;
+            cursor: pointer;
+            text-shadow: 0 0 10px rgba(255, 230, 109, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        #developer-btn:hover {
+            background: rgba(255, 230, 109, 0.2);
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 230, 109, 0.5);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .countdown { flex-direction: column; gap: 1rem; }
+            .number { font-size: 3rem; }
+            #developer-btn { font-size: 0.9rem; padding: 0.5rem 1rem; }
+            .moon { 
+                width: 60px; 
+                height: 60px; 
+                top: 15%; /* Moved lower from 5% to avoid overlap */
+                left: 5%; 
+                right: auto; /* Override right positioning */
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Moon element -->
+    <div class="moon"></div>
+    
+    <h1>New Year Countdown!</h1>
+    
+    <div class="countdown" id="countdown">
+        <div class="time-unit">
+            <div class="number" id="days">00</div>
+            <div class="label">Days</div>
+        </div>
+        <div class="time-unit">
+            <div class="number" id="hours">00</div>
+            <div class="label">Hours</div>
+        </div>
+        <div class="time-unit">
+            <div class="number" id="minutes">00</div>
+            <div class="label">Minutes</div>
+        </div>
+        <div class="time-unit">
+            <div class="number" id="seconds">00</div>
+            <div class="label">Seconds</div>
+        </div>
+    </div>
+    
+    <div class="message" id="message"></div>
+    
+    <!-- Developer button -->
+    <button id="developer-btn">Developer</button>
+    
+    <!-- Fireworks elements -->
+    <div class="firework" style="top: 20%; left: 20%;"></div>
+    <div class="firework" style="top: 50%; left: 70%;"></div>
+    <div class="firework" style="top: 80%; left: 40%;"></div>
+
+    <script>
+        // JavaScript for countdown
+        let celebrationTriggered = false; // Flag to trigger celebration only once
+
+        function updateCountdown() {
+            const now = new Date();
+            const newYear = new Date(now.getFullYear() + 1, 0, 1); // January 1 of next year
+            const timeDiff = newYear - now;
+
+            if (timeDiff <= 0) {
+                document.getElementById('countdown').style.display = 'none';
+                document.getElementById('message').innerText = `Happy New Year ${newYear.getFullYear()}! 🎉`;
+                
+                // Trigger celebration only once
+                if (!celebrationTriggered) {
+                    triggerNewYearCelebration();
+                    celebrationTriggered = true;
+                }
+                return;
+            }
+
+            const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
+
+            document.getElementById('days').innerText = days.toString().padStart(2, '0');
+            document.getElementById('hours').innerText = hours.toString().padStart(2, '0');
+            document.getElementById('minutes').innerText = minutes.toString().padStart(2, '0');
+            document.getElementById('seconds').innerText = seconds.toString().padStart(2, '0');
+        }
+
+        // Function to trigger New Year celebration (confetti burst)
+        function triggerNewYearCelebration() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#a8e6cf', '#dcedc8', '#ffd3b6'];
+            for (let i = 0; i < 200; i++) { // Burst of 200 pieces
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = (Math.random() * 10 + 5) + 'px'; // Random size 5-15px
+                confetti.style.height = confetti.style.width;
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's'; // Random fall speed 2-5s
+                confetti.style.animationDelay = Math.random() * 2 + 's'; // Stagger start
+                document.body.appendChild(confetti);
+
+                // Remove after animation to avoid buildup
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+        }
+
+        // Update every second
+        setInterval(updateCountdown, 1000);
+        updateCountdown(); // Initial call
+
+        // Developer button functionality
+        document.getElementById('developer-btn').addEventListener('click', function() {
+            alert('Developed by M Anfal Khan! 🎉');
+        });
+    </script>
+</body>
+</html>
